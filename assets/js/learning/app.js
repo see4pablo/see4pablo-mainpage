@@ -91,6 +91,21 @@
     worker.postMessage({ type: "init", pyBase: PY_BASE, files: window.LEARNING_PY_FILES });
   }
 
+  // Python is only downloaded when it is first needed (first Run / Measure click)
+  function ensureWorker() {
+    if (!worker) {
+      startWorker();
+      readyPromise.then(
+        () => (booted = true),
+        () => {
+          worker.terminate(); // let the next click retry
+          worker = null;
+        }
+      );
+    }
+    return readyPromise;
+  }
+
   function restartWorker() {
     worker.terminate();
     for (const job of pending.values()) clearTimeout(job.timer);
@@ -99,7 +114,7 @@
   }
 
   async function call(type, payload, timeoutMs, onProgress) {
-    await readyPromise;
+    await ensureWorker();
     const id = nextId++;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -270,8 +285,9 @@
   async function runTests() {
     if (runBtn.disabled) return;
     setBusy(runBtn, true);
-    setStatus("Running tests…");
     try {
+      await ensureWorker();
+      setStatus("Running tests…");
       const r = await call("run", { algo: current.id, code: editor.get(), seed: seed() }, RUN_TIMEOUT_MS);
       renderTests(r);
       if (r.error) setStatus("Your code raised an error before the tests could run.", "err");
@@ -282,7 +298,9 @@
       setStatus(
         err.message === "timeout"
           ? `Timed out after ${RUN_TIMEOUT_MS / 1000}s: probably an infinite loop. Python was restarted.`
-          : `Error: ${err.message}`,
+          : booted
+            ? `Error: ${err.message}`
+            : `Could not load Python: ${err.message}`,
         "err"
       );
     } finally {
@@ -293,10 +311,11 @@
   async function measure() {
     if (benchBtn.disabled) return;
     setBusy(benchBtn, true);
-    setStatus("Checking correctness, then timing increasing input sizes…");
     resultsEl.replaceChildren();
     const points = [];
     try {
+      await ensureWorker();
+      setStatus("Checking correctness, then timing increasing input sizes…");
       const r = await call(
         "bench",
         { algo: current.id, code: editor.get(), seed: seed() },
@@ -334,12 +353,4 @@
 
   renderNav();
   select(new URLSearchParams(window.location.search).get("algo"), false);
-  startWorker();
-  readyPromise.then(
-    () => {
-      booted = true;
-      setStatus("Ready — write your implementation and run the tests.");
-    },
-    (err) => setStatus(`Could not load Python: ${err.message}`, "err")
-  );
 })();
