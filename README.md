@@ -55,6 +55,16 @@ Add an algorithm:
 2. An entry with the same `id` in `assets/js/learning/catalog.js` (summary, hints, pseudocode, starter template).
 3. Check every reference passes its own tests: `python learning/py/harness.py --self-test` (add `--bench` to also time them).
 
+## Cache busting
+
+GitHub Pages lets browsers cache CSS/JS for up to 4 hours, while HTML is refreshed after 10 minutes. A new HTML page with an old cached script breaks the page, so every local CSS/JS URL carries a version: `styles.css?v=20261223`.
+
+**When you change any file under `assets/`, bump the version** everywhere it appears (all HTML pages plus `WORKER_URL` in `assets/js/learning/app.js`):
+
+```bash
+grep -rl '?v=20261223' --include=*.html --include=*.js . | xargs sed -i 's/?v=20261223/?v=NEWVERSION/g'
+```
+
 ## Content
 
 - Curriculum copy in `index.html` is a **placeholder** until you drop in your real CV.

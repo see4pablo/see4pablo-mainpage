@@ -1,7 +1,7 @@
 (() => {
   const CATALOG = window.LEARNING_CATALOG;
   const PY_BASE = new URL("py/", window.location.href).href;
-  const WORKER_URL = "../assets/js/learning/worker.js";
+  const WORKER_URL = "../assets/js/learning/worker.js?v=20261223"; // bump with the ?v= in the HTML
   const RUN_TIMEOUT_MS = 10000;
   const BENCH_TIMEOUT_MS = 60000;
 
