@@ -136,6 +136,12 @@
   }
 
   function setBusy(btn, busy) {
+    if (busy) {
+      btn.dataset.label = btn.textContent.trim();
+      btn.textContent = btn.dataset.busy;
+    } else if (btn.dataset.label) {
+      btn.textContent = btn.dataset.label;
+    }
     btn.classList.toggle("is-loading", busy);
     runBtn.disabled = busy;
     benchBtn.disabled = busy;
@@ -156,13 +162,19 @@
       groups.get(a.category).push(a);
     }
     for (const [category, algos] of groups) {
-      const list = el("ul", { class: "lr-nav-list" });
-      for (const a of algos) {
-        const btn = el("button", { type: "button", class: "lr-nav-btn", "data-algo": a.id }, a.title);
-        btn.addEventListener("click", () => select(a.id, true));
-        list.append(el("li", {}, btn));
-      }
-      nav.append(el("p", { class: "lr-nav-label" }, category), list);
+      const links = el("p", {});
+      algos.forEach((a, i) => {
+        const link = el("a", { href: `?algo=${a.id}`, class: "lr-nav-link", "data-algo": a.id }, a.title);
+        link.addEventListener("click", (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let "open in new tab" work
+          e.preventDefault();
+          select(a.id, true);
+          document.querySelector(".lr-main").scrollIntoView({ behavior: "smooth" });
+        });
+        if (i) links.append(" · ");
+        links.append(link);
+      });
+      nav.append(el("li", {}, el("span", { class: "learning-cat" }, category), links));
     }
   }
 
@@ -171,8 +183,9 @@
     if (current) drafts.set(current.id, editor.get());
     current = algo;
 
-    document.querySelectorAll(".lr-nav-btn").forEach((b) => {
-      b.setAttribute("aria-current", b.dataset.algo === algo.id ? "true" : "false");
+    document.querySelectorAll(".lr-nav-link").forEach((a) => {
+      if (a.dataset.algo === algo.id) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     });
     $("lr-category").textContent = algo.category;
     $("lr-title").textContent = algo.title;
@@ -186,6 +199,7 @@
     $("lr-solution-box").dataset.loaded = "";
     editor.set(drafts.get(algo.id) ?? algo.template);
     resultsEl.replaceChildren();
+    if (booted) setStatus("Ready.");
     document.title = `${algo.title} — Learning — see4pablo`;
 
     if (push) {
@@ -220,7 +234,7 @@
   function renderTests(r) {
     const nodes = [];
     if (r.error) {
-      nodes.push(el("pre", { class: "sq-block lr-error" }, r.error));
+      nodes.push(el("pre", { class: "lr-code-block lr-error" }, r.error));
     } else {
       const rows = r.cases.map((c) =>
         el(
@@ -245,12 +259,12 @@
       );
       nodes.push(
         el("div", { class: "table-scroll" },
-          el("table", { class: "sq-out-table lr-table" }, el("thead", {}, head), el("tbody", {}, ...rows)))
+          el("table", { class: "lr-table" }, el("thead", {}, head), el("tbody", {}, ...rows)))
       );
     }
     if (r.stdout) {
-      nodes.push(el("p", { class: "sq-label" }, "Your prints (stdout)"));
-      nodes.push(el("pre", { class: "sq-block lr-stdout" }, r.stdout));
+      nodes.push(el("p", { class: "lr-sub" }, "Your prints (stdout)"));
+      nodes.push(el("pre", { class: "lr-code-block lr-stdout" }, r.stdout));
     }
     resultsEl.replaceChildren(...nodes);
   }
@@ -268,7 +282,7 @@
     const head = el("tr", {}, ...["n", "Time", "Growth"].map((h) => el("th", { scope: "col" }, h)));
     const nodes = [
       el("div", { class: "table-scroll" },
-        el("table", { class: "sq-out-table lr-table lr-bench" }, el("thead", {}, head), el("tbody", {}, ...rows))),
+        el("table", { class: "lr-table lr-bench" }, el("thead", {}, head), el("tbody", {}, ...rows))),
     ];
     if (final?.note) nodes.push(el("p", { class: "meta-row lr-note" }, final.note));
     if (final) {

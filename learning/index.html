@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="../assets/css/md3.css" />
   </head>
   <body class="md-body">
-    <div class="site md-site lr-site">
+    <div class="site md-site">
       <header class="page-head">
         <a class="back" href="../">← see4pablo</a>
         <h1 class="page-title">Learning</h1>
@@ -36,59 +36,45 @@
         </p>
       </header>
 
-      <main class="lr-layout">
-        <nav class="lr-nav" id="lr-nav" aria-label="Algorithms"></nav>
-
-        <section class="lr-main" aria-live="off">
+      <main class="lr-page">
+        <article class="lr-main">
           <p class="lr-category" id="lr-category"></p>
           <h2 class="lr-title" id="lr-title"></h2>
           <p class="lr-summary" id="lr-summary"></p>
-          <dl class="lr-complexity">
-            <div>
-              <dt>Time</dt>
-              <dd id="lr-time"></dd>
-            </div>
-            <div>
-              <dt>Space</dt>
-              <dd id="lr-space"></dd>
-            </div>
-          </dl>
-
-          <details class="lr-reveal" id="lr-hints-box">
-            <summary>Hints</summary>
-            <ul class="lr-hints" id="lr-hints"></ul>
-          </details>
-          <details class="lr-reveal">
-            <summary>Pseudocode</summary>
-            <pre class="sq-block"><code id="lr-pseudo"></code></pre>
-          </details>
-          <details class="lr-reveal" id="lr-solution-box">
-            <summary>Reference solution</summary>
-            <pre class="sq-block"><code id="lr-solution">Loading…</code></pre>
-          </details>
-
-          <p class="sq-field-label lr-editor-label">
-            Your implementation
-            <span>(Ctrl/⌘ + Enter runs the tests)</span>
+          <p class="lr-complexity">
+            time <span id="lr-time"></span> · space <span id="lr-space"></span>
           </p>
+
+          <div class="lr-reveals">
+            <details class="lr-reveal">
+              <summary>hints</summary>
+              <ul class="lr-hints" id="lr-hints"></ul>
+            </details>
+            <details class="lr-reveal">
+              <summary>pseudocode</summary>
+              <pre class="lr-code-block"><code id="lr-pseudo"></code></pre>
+            </details>
+            <details class="lr-reveal" id="lr-solution-box">
+              <summary>reference solution</summary>
+              <pre class="lr-code-block"><code id="lr-solution">Loading…</code></pre>
+            </details>
+          </div>
+
+          <h3 class="section-label lr-editor-label">Your implementation</h3>
           <div class="lr-editor" id="lr-editor-host">
             <textarea id="lr-code" spellcheck="false" aria-label="Your implementation"></textarea>
           </div>
 
-          <div class="sq-actions lr-actions">
-            <button id="lr-run" type="button" class="sq-run-btn">
-              <span class="sq-run-spinner" aria-hidden="true"></span>
-              <span class="sq-run-label">Run tests</span>
+          <div class="lr-actions">
+            <button id="lr-run" type="button" class="lr-action" data-busy="running…">
+              run tests
             </button>
-            <button id="lr-bench" type="button" class="sq-run-btn">
-              <span class="sq-run-spinner" aria-hidden="true"></span>
-              <span class="sq-run-label">Measure complexity</span>
+            <button id="lr-bench" type="button" class="lr-action" data-busy="measuring…">
+              measure complexity
             </button>
-            <button id="lr-reset" type="button" class="sq-preset-btn">
-              Reset template
-            </button>
+            <button id="lr-reset" type="button" class="lr-action">reset</button>
             <label class="lr-seed">
-              <span>Seed</span>
+              seed
               <input
                 id="lr-seed"
                 type="text"
@@ -99,13 +85,18 @@
             </label>
           </div>
 
-          <p id="lr-status" class="sq-status" aria-live="polite">
-            Write your implementation, then run the tests. Python loads on
-            the first run (a few seconds, only once).
+          <p id="lr-status" class="lr-status" aria-live="polite">
+            Python loads on the first run (a few seconds, only once).
+            Ctrl/⌘ + Enter runs the tests.
           </p>
 
           <div id="lr-results" class="lr-results"></div>
-        </section>
+        </article>
+
+        <nav class="lr-nav" aria-labelledby="lr-nav-title">
+          <h2 class="section-label" id="lr-nav-title">Algorithms</h2>
+          <ul class="learning-list" id="lr-nav"></ul>
+        </nav>
       </main>
 
       <footer class="site-footer">
