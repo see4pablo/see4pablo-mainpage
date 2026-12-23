@@ -259,3 +259,25 @@ body.md-body a {
 .md-site .material-symbols-outlined {
   display: none;
 }
+
+/* —— Learning: wider body so the editor and result tables have room —— */
+
+.md-site.lr-site {
+  width: min(92%, 72rem);
+}
+
+@media (max-width: 600px) {
+  .md-site.lr-site {
+    width: min(100% - 2rem, 100%);
+  }
+}
+
+.md-site .lr-seed input,
+.md-site .lr-nav-btn {
+  border-radius: 0;
+}
+
+.md-site .lr-table.lr-bench {
+  width: auto;
+  min-width: 18rem;
+}

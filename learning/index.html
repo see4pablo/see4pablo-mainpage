@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Learning — see4pablo</title>
+    <meta
+      name="description"
+      content="Review classic algorithms and implement them in Python, tested live in the browser."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="../assets/css/md3.css" />
+  </head>
+  <body class="md-body">
+    <div class="site md-site lr-site">
+      <header class="page-head">
+        <a class="back" href="../">← see4pablo</a>
+        <h1 class="page-title">Learning</h1>
+        <p class="tagline">
+          Interview prep: recall a classic algorithm, write it from memory in
+          Python, and check it against edge cases, random inputs and its
+          expected complexity.
+        </p>
+        <p class="meta-row">
+          Runs entirely in your browser (Pyodide). Nothing is sent anywhere.
+        </p>
+      </header>
+
+      <main class="lr-layout">
+        <nav class="lr-nav" id="lr-nav" aria-label="Algorithms"></nav>
+
+        <section class="lr-main" aria-live="off">
+          <p class="lr-category" id="lr-category"></p>
+          <h2 class="lr-title" id="lr-title"></h2>
+          <p class="lr-summary" id="lr-summary"></p>
+          <dl class="lr-complexity">
+            <div>
+              <dt>Time</dt>
+              <dd id="lr-time"></dd>
+            </div>
+            <div>
+              <dt>Space</dt>
+              <dd id="lr-space"></dd>
+            </div>
+          </dl>
+
+          <details class="lr-reveal" id="lr-hints-box">
+            <summary>Hints</summary>
+            <ul class="lr-hints" id="lr-hints"></ul>
+          </details>
+          <details class="lr-reveal">
+            <summary>Pseudocode</summary>
+            <pre class="sq-block"><code id="lr-pseudo"></code></pre>
+          </details>
+          <details class="lr-reveal" id="lr-solution-box">
+            <summary>Reference solution</summary>
+            <pre class="sq-block"><code id="lr-solution">Loading…</code></pre>
+          </details>
+
+          <p class="sq-field-label lr-editor-label">
+            Your implementation
+            <span>(Ctrl/⌘ + Enter runs the tests)</span>
+          </p>
+          <div class="lr-editor" id="lr-editor-host">
+            <textarea id="lr-code" spellcheck="false" aria-label="Your implementation"></textarea>
+          </div>
+
+          <div class="sq-actions lr-actions">
+            <button id="lr-run" type="button" class="sq-run-btn">
+              <span class="sq-run-spinner" aria-hidden="true"></span>
+              <span class="sq-run-label">Run tests</span>
+            </button>
+            <button id="lr-bench" type="button" class="sq-run-btn">
+              <span class="sq-run-spinner" aria-hidden="true"></span>
+              <span class="sq-run-label">Measure complexity</span>
+            </button>
+            <button id="lr-reset" type="button" class="sq-preset-btn">
+              Reset template
+            </button>
+            <label class="lr-seed">
+              <span>Seed</span>
+              <input
+                id="lr-seed"
+                type="text"
+                inputmode="numeric"
+                placeholder="random"
+                spellcheck="false"
+              />
+            </label>
+          </div>
+
+          <p id="lr-status" class="sq-status" aria-live="polite">
+            Loading Python…
+          </p>
+
+          <div id="lr-results" class="lr-results"></div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Part of see4pablo · Learning</p>
+      </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="../assets/js/learning/catalog.js"></script>
+    <script src="../assets/js/learning/app.js"></script>
+  </body>
+</html>

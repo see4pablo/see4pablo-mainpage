@@ -41,6 +41,20 @@ Place release zips here (not committed until you add them):
 
 The `/sheetquery/` page links to those paths. Until a file exists, the button stays disabled in the UI once you wire real URLs—or replace the `href`s when you publish a [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github) and point the buttons there instead.
 
+## Learning
+
+`/learning/` is an interview-prep page: pick an algorithm, recall it (summary, complexity, hints, pseudocode, reference solution behind toggles), write it in Python and run it in the browser.
+
+- Python runs in Pyodide inside a Web Worker (`assets/js/learning/worker.js`), so an infinite loop only costs a timeout and a restart.
+- **Run tests**: fixed edge cases + random cases compared against the reference (the seed is shown so a failure can be reproduced).
+- **Measure complexity**: times growing input sizes, fits the log-log slope and compares it with the expected complexity.
+
+Add an algorithm:
+
+1. `learning/py/algos/<id>.py` — tests, generators and the reference solution between `# --- solution ---` markers (see the docstring at the top of `learning/py/harness.py`).
+2. An entry with the same `id` in `assets/js/learning/catalog.js` (summary, hints, pseudocode, starter template).
+3. Check every reference passes its own tests: `python learning/py/harness.py --self-test` (add `--bench` to also time them).
+
 ## Content
 
 - Curriculum copy in `index.html` is a **placeholder** until you drop in your real CV.
