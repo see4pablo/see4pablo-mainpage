@@ -47,7 +47,7 @@
         "Cmd-Enter": () => runTests(),
       },
     });
-    editor = { get: () => cm.getValue(), set: (v) => cm.setValue(v) };
+    editor = { get: () => cm.getValue(), set: (v) => cm.setValue(v), refresh: () => cm.refresh() };
   } else {
     textarea.classList.add("lr-plain-editor");
     textarea.addEventListener("keydown", (e) => {
@@ -59,7 +59,7 @@
         runTests();
       }
     });
-    editor = { get: () => textarea.value, set: (v) => (textarea.value = v) };
+    editor = { get: () => textarea.value, set: (v) => (textarea.value = v), refresh: () => {} };
   }
 
   /* ---------- worker ---------- */
@@ -154,6 +154,7 @@
 
   /* ---------- navigation ---------- */
 
+  // Same markup as the Learning tab on the main page: category label + a row of boxes
   function renderNav() {
     const nav = $("lr-nav");
     const groups = new Map();
@@ -162,31 +163,45 @@
       groups.get(a.category).push(a);
     }
     for (const [category, algos] of groups) {
-      const links = el("p", {});
-      algos.forEach((a, i) => {
-        const link = el("a", { href: `?algo=${a.id}`, class: "lr-nav-link", "data-algo": a.id }, a.title);
+      const boxes = el("ul", { class: "algo-boxes" });
+      for (const a of algos) {
+        const link = el("a", { href: `?algo=${a.id}`, class: "algo-box", "data-algo": a.id }, a.title);
         link.addEventListener("click", (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let "open in new tab" work
           e.preventDefault();
+          if (current?.id === a.id) return;
           select(a.id, true);
           document.querySelector(".lr-main").scrollIntoView({ behavior: "smooth" });
         });
-        if (i) links.append(" · ");
-        links.append(link);
-      });
-      nav.append(el("li", {}, el("span", { class: "learning-cat" }, category), links));
+        boxes.append(el("li", {}, link));
+      }
+      nav.append(el("div", { class: "algo-group" }, el("p", { class: "learning-cat" }, category), boxes));
     }
   }
 
+  // id = null (or unknown) shows only the algorithm list, as on the landing view
   function select(id, push) {
-    const algo = CATALOG.find((a) => a.id === id) || CATALOG[0];
+    const algo = CATALOG.find((a) => a.id === id) || null;
     if (current) drafts.set(current.id, editor.get());
     current = algo;
 
-    document.querySelectorAll(".lr-nav-link").forEach((a) => {
-      if (a.dataset.algo === algo.id) a.setAttribute("aria-current", "page");
+    document.querySelectorAll(".algo-box").forEach((a) => {
+      if (algo && a.dataset.algo === algo.id) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    if (push) {
+      const url = new URL(window.location.href);
+      if (algo) url.searchParams.set("algo", algo.id);
+      else url.searchParams.delete("algo");
+      window.history.pushState({}, "", url);
+    }
+    const article = document.querySelector(".lr-main");
+    article.hidden = !algo;
+    if (!algo) {
+      document.title = "Learning — see4pablo";
+      return;
+    }
+
     $("lr-category").textContent = algo.category;
     $("lr-title").textContent = algo.title;
     $("lr-summary").textContent = algo.summary;
@@ -198,16 +213,16 @@
     $("lr-solution").textContent = "Loading…";
     $("lr-solution-box").dataset.loaded = "";
     editor.set(drafts.get(algo.id) ?? algo.template);
+    editor.refresh(); // CodeMirror cannot measure itself while hidden
     resultsEl.replaceChildren();
     if (booted) setStatus("Ready.");
     document.title = `${algo.title} — Learning — see4pablo`;
-
-    if (push) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("algo", algo.id);
-      window.history.replaceState({}, "", url);
-    }
   }
+
+  // back/forward between the list and the algorithms
+  window.addEventListener("popstate", () => {
+    select(new URLSearchParams(window.location.search).get("algo"), false);
+  });
 
   $("lr-solution-box").addEventListener("toggle", async (e) => {
     const box = e.currentTarget;
